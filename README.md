@@ -16,6 +16,7 @@ mongoose
 cors
 dotenv
 multer
+nodemon
 
 Tech stack used:
 React.js
