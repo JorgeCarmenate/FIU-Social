@@ -10,6 +10,7 @@ How to run the app locally:
 Navigate to respective directory
 client: npm run dev
 server: npm run server
+npm install bcryptjs jsonwebtoken nodemailer
 
 Dependencies:
 vite
