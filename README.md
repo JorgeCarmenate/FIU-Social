@@ -7,6 +7,15 @@ Feature list:
 Setup steps and installation instructions:
 
 How to run the app locally:
+npm run dev
+
+Required packages:
+vite
+express
+mongoose
+cors
+dotenv
+multer
 
 Tech stack used:
 React.js
