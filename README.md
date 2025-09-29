@@ -9,7 +9,7 @@ Setup steps and installation instructions:
 How to run the app locally:
 npm run dev
 
-Required packages:
+Dependencies:
 vite
 express
 mongoose
