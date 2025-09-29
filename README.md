@@ -7,7 +7,9 @@ Feature list:
 Setup steps and installation instructions:
 
 How to run the app locally:
-npm run dev
+Navigate to respective directory
+client: npm run dev
+server: npm run server
 
 Dependencies:
 vite
