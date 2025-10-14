@@ -1,12 +1,43 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Project overview and purpose:
+A comprehensive social media platform designed exclusively for Florida International University students to foster campus community engagement, facilitate club participation, and provide centralized access to campus events and activities. The platform integrates an intelligent chatbot powered by natural language processing to answer FIU-specific questions, creating a one-stop solution for student campus life.
 
-Currently, two official plugins are available:
+Feature list:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Setup steps and installation instructions:
 
-## Expanding the ESLint configuration
+How to run the app locally:
+Navigate to respective directory
+client: npm run dev
+server: npm run server
+npm install bcryptjs jsonwebtoken nodemailer
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Dependencies:
+vite
+express
+mongoose
+cors
+dotenv
+multer
+nodemon
+
+Tech stack used:
+React.js
+Node.js
+Express.js
+MongoDB
+
+Team members and roles:
+
+Pierson Mandell: Team Lead
+Jernai Bennett: Product Owner
+Jeffrey Berdeal
+Jorge Carmenate
+Euikyun Ko
+
+
+
+
+API Documentation (API.md or OpenAPI/Swagger spec) – Provides details on all available endpoints, request parameters, and example responses. Each endpoint should include method, parameters, response structure, and error codes. Example:
+Code Comments & Docstrings – Each function, class, and complex logic block should include short comments or docstrings explaining its purpose, expected inputs/outputs, and any non-obvious logic. This ensures maintainability and readability for future developers.
+
