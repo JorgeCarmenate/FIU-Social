@@ -1,0 +1,86 @@
+<svg viewBox="0 0 280 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Panther Icon Circle -->
+  <circle cx="30" cy="30" r="28" fill="#081E3F" stroke="#B6862C" stroke-width="2"/>
+  
+  <!-- Panther head silhouette -->
+  <g transform="translate(30, 30) scale(0.6)">
+    <!-- Main head shape -->
+    <path d="M-18 -15 
+             C-20 -25, -10 -30, 0 -28
+             C10 -30, 20 -25, 18 -15
+             C22 -10, 25 0, 20 10
+             C18 15, 15 18, 10 20
+             C5 22, -5 22, -10 20
+             C-15 18, -18 15, -20 10
+             C-25 0, -22 -10, -18 -15 Z" 
+          fill="#000000"/>
+    
+    <!-- Ears -->
+    <ellipse cx="-12" cy="-18" rx="4" ry="6" fill="#000000" transform="rotate(-25)"/>
+    <ellipse cx="12" cy="-18" rx="4" ry="6" fill="#000000" transform="rotate(25)"/>
+    
+    <!-- Inner ears with FIU gold -->
+    <ellipse cx="-11" cy="-16" rx="2" ry="3" fill="#B6862C" transform="rotate(-25)"/>
+    <ellipse cx="11" cy="-16" rx="2" ry="3" fill="#B6862C" transform="rotate(25)"/>
+    
+    <!-- Eyes with fierce golden glow -->
+    <ellipse cx="-8" cy="-8" rx="3.5" ry="4.5" fill="#FFD700"/>
+    <ellipse cx="8" cy="-8" rx="3.5" ry="4.5" fill="#FFD700"/>
+    
+    <!-- Eye pupils - vertical slits like a real panther -->
+    <ellipse cx="-8" cy="-7" rx="0.8" ry="3.5" fill="#000"/>
+    <ellipse cx="8" cy="-7" rx="0.8" ry="3.5" fill="#000"/>
+    
+    <!-- Eye shine -->
+    <ellipse cx="-7.5" cy="-9" rx="0.6" ry="1.2" fill="#FFFF88" opacity="0.9"/>
+    <ellipse cx="8.5" cy="-9" rx="0.6" ry="1.2" fill="#FFFF88" opacity="0.9"/>
+    
+    <!-- Nose with FIU gold accent -->
+    <path d="M-2 -2 L0 -5 L2 -2 C3 -1, 3 1, 1 2 L0 1 L-1 2 C-3 1, -3 -1, -2 -2 Z" fill="#B6862C"/>
+    
+    <!-- Mouth line -->
+    <path d="M0 1 Q-4 4, -8 3 M0 1 Q4 4, 8 3" stroke="#B6862C" stroke-width="2" fill="none" stroke-linecap="round"/>
+    
+    <!-- Whiskers -->
+    <line x1="-20" y1="-5" x2="-25" y2="-7" stroke="#B6862C" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-20" y1="-1" x2="-25" y2="-1" stroke="#B6862C" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-20" y1="3" x2="-25" y2="5" stroke="#B6862C" stroke-width="1.5" stroke-linecap="round"/>
+    
+    <line x1="20" y1="-5" x2="25" y2="-7" stroke="#B6862C" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="20" y1="-1" x2="25" y2="-1" stroke="#B6862C" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="20" y1="3" x2="25" y2="5" stroke="#B6862C" stroke-width="1.5" stroke-linecap="round"/>
+    
+    <!-- Fierce eyebrow ridges for more aggressive look -->
+    <path d="M-12 -12 Q-8 -14, -4 -12" stroke="#B6862C" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M12 -12 Q8 -14, 4 -12" stroke="#B6862C" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  
+  <!-- FIU-style gradient overlay for icon -->
+  <defs>
+    <radialGradient id="iconGradient" cx="40%" cy="30%">
+      <stop offset="0%" style="stop-color:#B6862C;stop-opacity:0.1"/>
+      <stop offset="70%" style="stop-color:#081E3F;stop-opacity:0.05"/>
+      <stop offset="100%" style="stop-color:#000000;stop-opacity:0.3"/>
+    </radialGradient>
+    
+    <!-- Text gradient -->
+    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#081E3F"/>
+      <stop offset="50%" style="stop-color:#B6862C"/>
+      <stop offset="100%" style="stop-color:#081E3F"/>
+    </linearGradient>
+  </defs>
+  <circle cx="30" cy="30" r="28" fill="url(#iconGradient)"/>
+  
+  <!-- PantherConnect Text -->
+  <text x="75" y="40" font-family="Arial Black, Helvetica, sans-serif" font-size="24" font-weight="900" fill="url(#textGradient)">
+    PantherConnect
+  </text>
+  
+  <!-- Subtle underline accent -->
+  <rect x="75" y="45" width="190" height="2" fill="#B6862C" opacity="0.6" rx="1"/>
+  
+  <!-- Small "FIU" badge -->
+  <rect x="240" y="12" width="28" height="16" fill="#B6862C" rx="3"/>
+  <text x="254" y="23" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">FIU</text>
+</svg>
