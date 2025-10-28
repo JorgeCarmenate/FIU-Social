@@ -11,7 +11,8 @@ const ProfileHeader = ({
   onSave, 
   onCancel, 
   onAvatarChange, 
-  onCoverChange 
+  onCoverChange,
+  loading = false
 }) => {
   const [editedUser, setEditedUser] = useState(user);
 
@@ -35,15 +36,17 @@ const ProfileHeader = ({
         currentCover={editedUser.cover_photo}
         onCoverChange={onCoverChange}
         isEditing={isEditing}
+        disabled={loading}
       />
 
       {/* Profile Header */}
       <div className="profile-header">
         <div className="profile-avatar-section">
           <AvatarUpload
-            currentAvatar={editedUser.profile_picture}
+            currentAvatar={editedUser.profile_pic}
             onAvatarChange={onAvatarChange}
             isEditing={isEditing}
+            disabled={loading}
           />
           
           <div className="profile-info">
@@ -55,35 +58,39 @@ const ProfileHeader = ({
                   onChange={(e) => handleFieldChange('full_name', e.target.value)}
                   className="name-input"
                   placeholder="Full Name"
+                  disabled={loading}
                 />
                 <input
                   type="text"
-                  value={editedUser.username}
-                  onChange={(e) => handleFieldChange('username', e.target.value)}
+                  value={editedUser.user_name || editedUser.username}
+                  onChange={(e) => handleFieldChange('user_name', e.target.value)}
                   className="username-input"
                   placeholder="Username"
+                  disabled={loading}
                 />
               </div>
             ) : (
               <div className="profile-names">
                 <h1>{user.full_name}</h1>
-                <p className="username">@{user.username}</p>
+                <p className="username">@{user.user_name || user.username}</p>
               </div>
             )}
             
             <div className="profile-meta">
               <div className="meta-item">
                 <MapPin size={16} />
-                <span>{user.location}</span>
+                <span>{user.location || 'FIU Campus'}</span>
               </div>
               <div className="meta-item">
                 <GraduationCap size={16} />
-                <span>{user.school}</span>
+                <span>{user.school || 'Florida International University'}</span>
               </div>
-              <div className="meta-item">
-                <Calendar size={16} />
-                <span>Class of {user.graduation_year}</span>
-              </div>
+              {user.graduation_year && (
+                <div className="meta-item">
+                  <Calendar size={16} />
+                  <span>Class of {user.graduation_year}</span>
+                </div>
+              )}
               <div className="meta-item">
                 <Mail size={16} />
                 <span>{user.email}</span>
@@ -95,17 +102,29 @@ const ProfileHeader = ({
         <div className="profile-actions">
           {isEditing ? (
             <div className="edit-actions">
-              <button onClick={handleSave} className="save-btn">
+              <button 
+                onClick={handleSave} 
+                className="save-btn"
+                disabled={loading}
+              >
                 <Save size={16} />
-                Save Changes
+                {loading ? 'Saving...' : 'Save Changes'}
               </button>
-              <button onClick={handleCancel} className="cancel-btn">
+              <button 
+                onClick={handleCancel} 
+                className="cancel-btn"
+                disabled={loading}
+              >
                 <X size={16} />
                 Cancel
               </button>
             </div>
           ) : (
-            <button onClick={onEdit} className="edit-btn">
+            <button 
+              onClick={onEdit} 
+              className="edit-btn"
+              disabled={loading}
+            >
               <Edit3 size={16} />
               Edit Profile
             </button>
@@ -123,6 +142,7 @@ const ProfileHeader = ({
             className="bio-textarea"
             placeholder="Tell us about yourself..."
             rows="4"
+            disabled={loading}
           />
         ) : (
           <p>{user.bio}</p>
@@ -141,6 +161,7 @@ const ProfileHeader = ({
                 value={editedUser.major || ''}
                 onChange={(e) => handleFieldChange('major', e.target.value)}
                 placeholder="Your major"
+                disabled={loading}
               />
             </div>
             <div className="field-group">
@@ -152,6 +173,7 @@ const ProfileHeader = ({
                 placeholder="2024"
                 min="2020"
                 max="2030"
+                disabled={loading}
               />
             </div>
           </div>

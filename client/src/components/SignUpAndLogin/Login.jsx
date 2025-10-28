@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { login } from '../../utils/api';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 
 const Login = () => {
   const navigate = useNavigate();
+  const { setCurrentUser } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -27,8 +29,8 @@ const Login = () => {
       const response = await login(formData);
       console.log('Login successful:', response);
       
-      // Redirect to home/dashboard
-      navigate('/');
+      setCurrentUser(response.user);
+      navigate('/profile');
       
     } catch (err) {
       setError(err.message);

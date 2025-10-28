@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { signup } from '../../utils/api';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 
 const Signup = () => {
   const navigate = useNavigate();
+  const { setCurrentUser } = useAuth();
   const [formData, setFormData] = useState({
     full_name: '',
     user_name: '',
@@ -24,60 +26,58 @@ const Signup = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setError('');
-  setSuccess('');
+    e.preventDefault();
+    setError('');
+    setSuccess('');
 
-  // Validation
-  if (formData.password !== formData.confirmPassword) {
-    setError('Passwords do not match');
-    return;
-  }
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
 
-  if (formData.password.length < 6) {
-    setError('Password must be at least 6 characters');
-    return;
-  }
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters');
+      return;
+    }
 
-  if (!formData.email.endsWith('@fiu.edu')) {
-    setError('Must use an FIU email address');
-    return;
-  }
+    if (!formData.email.endsWith('@fiu.edu')) {
+      setError('Must use an FIU email address');
+      return;
+    }
 
-  if (formData.panther_ID.length !== 7) {
-    setError('Panther ID must be 7 digits');
-    return;
-  }
+    if (formData.panther_ID.length !== 7) {
+      setError('Panther ID must be 7 digits');
+      return;
+    }
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    // Remove confirmPassword before sending to API (unused variable is intentional)
-    const { confirmPassword: _, ...signupData } = formData;
-    const response = await signup(signupData);
-    setSuccess(response.message);
-    
-    // Clear form
-    setFormData({
-      full_name: '',
-      user_name: '',
-      email: '',
-      panther_ID: '',
-      password: '',
-      confirmPassword: ''
-    });
-
-    // Redirect to login after 3 seconds
-    setTimeout(() => {
-      navigate('/login');
-    }, 3000);
-
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      const { confirmPassword: _, ...signupData } = formData;
+      const response = await signup(signupData);
+      
+      if (response.token && response.user) {
+        setCurrentUser(response.user);
+        setSuccess('Account created successfully! Redirecting...');
+        setTimeout(() => navigate('/profile'), 1500);
+      } else {
+        setSuccess(response.message || 'Account created! Please check your email.');
+        setFormData({
+          full_name: '',
+          user_name: '',
+          email: '',
+          panther_ID: '',
+          password: '',
+          confirmPassword: ''
+        });
+        setTimeout(() => navigate('/login'), 3000);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
