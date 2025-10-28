@@ -91,3 +91,125 @@ export const getCurrentUser = () => {
 export const getToken = () => {
   return localStorage.getItem('token');
 };
+
+// Update user profile
+export const updateUserProfile = async (userId, profileData) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  console.log('Updating profile for user:', userId);
+  console.log('Profile data:', profileData);
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(profileData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Profile update failed');
+    }
+
+    // Update stored user data
+    if (data.user) {
+      localStorage.setItem('user', JSON.stringify(data.user));
+    }
+
+    console.log('Profile updated successfully:', data);
+    return data;
+  } catch (error) {
+    console.error('Profile update error:', error);
+    throw error;
+  }
+};
+
+// Upload avatar/profile picture
+export const uploadAvatar = async (userId, file) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  console.log('Uploading avatar for user:', userId);
+
+  const formData = new FormData();
+  formData.append('avatar', file);
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}/avatar`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Avatar upload failed');
+    }
+
+    // Update stored user data
+    if (data.user) {
+      localStorage.setItem('user', JSON.stringify(data.user));
+    }
+
+    console.log('Avatar uploaded successfully:', data);
+    return data;
+  } catch (error) {
+    console.error('Avatar upload error:', error);
+    throw error;
+  }
+};
+
+// Upload cover photo
+export const uploadCoverPhoto = async (userId, file) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  console.log('Uploading cover photo for user:', userId);
+
+  const formData = new FormData();
+  formData.append('cover', file);
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}/cover`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Cover photo upload failed');
+    }
+
+    // Update stored user data
+    if (data.user) {
+      localStorage.setItem('user', JSON.stringify(data.user));
+    }
+
+    console.log('Cover photo uploaded successfully:', data);
+    return data;
+  } catch (error) {
+    console.error('Cover photo upload error:', error);
+    throw error;
+  }
+};

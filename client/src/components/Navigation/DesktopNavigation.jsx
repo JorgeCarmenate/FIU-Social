@@ -1,11 +1,10 @@
-// components/Navigation/DesktopNavigation.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { logout, getCurrentUser } from '../../utils/api';
+import { useAuth } from '../../hooks/useAuth';
 
 const DesktopNavigation = ({ currentPath }) => {
   const navigate = useNavigate();
-  const user = getCurrentUser();
+  const { currentUser, logout } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   const handleLogout = () => {
@@ -41,7 +40,6 @@ const DesktopNavigation = ({ currentPath }) => {
         ))}
       </ul>
 
-      {/* User Menu */}
       <div className="nav-user-section">
         <div 
           className="user-menu-trigger"
@@ -49,13 +47,13 @@ const DesktopNavigation = ({ currentPath }) => {
         >
           <div className="user-info">
             <img 
-              src={user?.profile_pic || '/default-avatar.png'} 
+              src={currentUser?.profile_pic || 'https://via.placeholder.com/40'} 
               alt="Profile"
               className="user-avatar"
             />
             <div className="user-details">
-              <p className="user-name">{user?.full_name}</p>
-              <p className="user-username">@{user?.user_name}</p>
+              <p className="user-name">{currentUser?.full_name || 'User'}</p>
+              <p className="user-username">@{currentUser?.user_name || 'username'}</p>
             </div>
           </div>
           <span className="menu-arrow">{showUserMenu ? '▲' : '▼'}</span>
@@ -63,10 +61,10 @@ const DesktopNavigation = ({ currentPath }) => {
 
         {showUserMenu && (
           <div className="user-dropdown">
-            <Link to="/profile" className="dropdown-item">
+            <Link to="/profile" className="dropdown-item" onClick={() => setShowUserMenu(false)}>
               <span>👤</span> View Profile
             </Link>
-            <Link to="/settings" className="dropdown-item">
+            <Link to="/settings" className="dropdown-item" onClick={() => setShowUserMenu(false)}>
               <span>⚙️</span> Settings
             </Link>
             <hr className="dropdown-divider" />

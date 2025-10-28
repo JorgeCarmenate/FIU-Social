@@ -1,4 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthProvider';
+import { useAuth } from './hooks/useAuth';
 import NavigationContainer from './components/Navigation/NavigationContainer';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
@@ -8,92 +10,120 @@ import Profile from './pages/Profile';
 import Signup from './components/SignUpAndLogin/Signup';
 import Login from './components/SignUpAndLogin/Login';
 import VerifyEmail from './components/SignUpAndLogin/VerifyEmail';
-import { getCurrentUser } from './utils/api';
 
-// Protected Route Component
-const ProtectedRoute = ({ children }) => {
-  const user = getCurrentUser();
+function ProtectedRoute({ children }) {
+  const { currentUser, loading } = useAuth();
   
-  if (!user) {
+  if (loading) {
+    return <div style={{ padding: '20px', textAlign: 'center' }}>Loading...</div>;
+  }
+  
+  if (!currentUser) {
     return <Navigate to="/login" replace />;
   }
   
   return children;
-};
+}
+
+function PublicRoute({ children }) {
+  const { currentUser, loading } = useAuth();
+  
+  if (loading) {
+    return <div style={{ padding: '20px', textAlign: 'center' }}>Loading...</div>;
+  }
+  
+  if (currentUser) {
+    return <Navigate to="/" replace />;
+  }
+  
+  return children;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route 
+        path="/signup" 
+        element={
+          <PublicRoute>
+            <Signup />
+          </PublicRoute>
+        } 
+      />
+      <Route 
+        path="/login" 
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        } 
+      />
+      <Route path="/verify/:token" element={<VerifyEmail />} />
+
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <NavigationContainer>
+              <Home />
+            </NavigationContainer>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/explore"
+        element={
+          <ProtectedRoute>
+            <NavigationContainer>
+              <Explore />
+            </NavigationContainer>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/chatbot"
+        element={
+          <ProtectedRoute>
+            <NavigationContainer>
+              <Chatbot />
+            </NavigationContainer>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/organizations"
+        element={
+          <ProtectedRoute>
+            <NavigationContainer>
+              <Organizations />
+            </NavigationContainer>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <NavigationContainer>
+              <Profile />
+            </NavigationContainer>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 
 function App() {
   return (
     <Router>
-      <div className="app">
-        <Routes>
-          {/* Public Routes - No Navigation */}
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/verify/:token" element={<VerifyEmail />} />
-
-          {/* Protected Routes - With Navigation */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <NavigationContainer>
-                  <Home />
-                </NavigationContainer>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/explore"
-            element={
-              <ProtectedRoute>
-                <NavigationContainer>
-                  <Explore />
-                </NavigationContainer>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/chatbot"
-            element={
-              <ProtectedRoute>
-                <NavigationContainer>
-                  <Chatbot />
-                </NavigationContainer>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/organizations"
-            element={
-              <ProtectedRoute>
-                <NavigationContainer>
-                  <Organizations />
-                </NavigationContainer>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <NavigationContainer>
-                  <Profile />
-                </NavigationContainer>
-              </ProtectedRoute>
-            }
-          />
-
-          {/* Catch all - redirect to home (ProtectedRoute will redirect to login if needed) */}
-          <Route 
-            path="*" 
-            element={
-              <ProtectedRoute>
-                <Navigate to="/" replace />
-              </ProtectedRoute>
-            } 
-          />
-        </Routes>
-      </div>
+      <AuthProvider>
+        <div className="app">
+          <AppRoutes />
+        </div>
+      </AuthProvider>
     </Router>
   );
 }

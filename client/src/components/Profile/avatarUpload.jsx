@@ -2,7 +2,7 @@
 import React, { useRef } from 'react';
 import { Camera } from 'lucide-react';
 
-const AvatarUpload = ({ currentAvatar, onAvatarChange, isEditing }) => {
+const AvatarUpload = ({ currentAvatar, onAvatarChange, isEditing, disabled = false }) => {
   const fileInputRef = useRef(null);
 
   const handleFileChange = (event) => {
@@ -17,19 +17,23 @@ const AvatarUpload = ({ currentAvatar, onAvatarChange, isEditing }) => {
   };
 
   const handleClick = () => {
-    if (isEditing && fileInputRef.current) {
+    if (isEditing && !disabled && fileInputRef.current) {
       fileInputRef.current.click();
     }
   };
 
   return (
-    <div className="avatar-container" onClick={handleClick}>
+    <div 
+      className="avatar-container" 
+      onClick={handleClick}
+      style={{ cursor: isEditing && !disabled ? 'pointer' : 'default', opacity: disabled ? 0.6 : 1 }}
+    >
       <img 
         src={currentAvatar} 
         alt="Profile avatar" 
         className="profile-avatar"
       />
-      {isEditing && (
+      {isEditing && !disabled && (
         <>
           <div className="avatar-overlay">
             <Camera size={20} />
@@ -40,6 +44,7 @@ const AvatarUpload = ({ currentAvatar, onAvatarChange, isEditing }) => {
             accept="image/*"
             onChange={handleFileChange}
             style={{ display: 'none' }}
+            disabled={disabled}
           />
         </>
       )}
