@@ -163,7 +163,7 @@ router.post('/login', async (req, res) => {
 
     // Create JWT token
     const token = jwt.sign(
-      { userId: user._id, email: user.email },
+      { userId: user._id.toString() },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
@@ -173,13 +173,16 @@ router.post('/login', async (req, res) => {
     res.json({
       token,
       user: {
-        id: user._id,
+        _id: user._id,
         email: user.email,
         full_name: user.full_name,
         user_name: user.user_name,
         panther_ID: user.panther_ID,
-        profile_pic: user.profile_pic,
-        bio: user.bio
+        bio: user.bio,
+        followers: user.followers,
+        following: user.following,
+        connections: user.connections
+
       }
     });
 
