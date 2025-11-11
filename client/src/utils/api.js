@@ -173,6 +173,22 @@ export const uploadAvatar = async (userId, file) => {
   }
 };
 
+//ORG STUFF
+
+// list
+export const fetchOrgs = async () => {
+  const res = await fetch(`${API_URL}/orgs`);
+  if (!res.ok) throw new Error(`Failed to load orgs: ${res.status}`);
+  return res.json();
+};
+
+// single by slug
+export async function getOrgBySlug(slug) {
+  const res = await fetch(`${API_URL}/orgs/${encodeURIComponent(slug)}`);
+  if (!res.ok) throw new Error("Org not found");
+  return res.json();
+}
+
 // Upload cover photo
 export const uploadCoverPhoto = async (userId, file) => {
   const token = getToken();

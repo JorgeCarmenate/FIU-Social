@@ -6,6 +6,7 @@ import 'dotenv/config';
 import connectDB from './configs/db.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
+import orgRoutes from "./routes/orgRoutes.js";
 
 const app = express();
 
@@ -33,5 +34,7 @@ app.use('/api/users', userRoutes);
 
 //use available port, else default to port 4000
 const PORT = process.env.PORT || 4000;
+
+app.use("/api/orgs", orgRoutes);
 
 app.listen(PORT, ()=> console.log(`Server is running on port ${PORT}`))
