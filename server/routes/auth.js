@@ -174,15 +174,17 @@ router.post('/login', async (req, res) => {
       token,
       user: {
         _id: user._id,
+        id: user._id,
         email: user.email,
         full_name: user.full_name,
         user_name: user.user_name,
         panther_ID: user.panther_ID,
         bio: user.bio,
+        profile_pic: user.profile_pic,
+        cover_photo: user.cover_photo,
         followers: user.followers,
         following: user.following,
-        connections: user.connections
-
+        organizations: user.organizations || []
       }
     });
 

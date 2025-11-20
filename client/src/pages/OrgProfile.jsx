@@ -10,33 +10,26 @@ export default function OrgProfile() {
   const [org, setOrg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    fetchOrg();
-  }, [slug]);
+    (async () => {
+      try {
+        setLoading(true);
+        const data = await getOrgBySlug(slug);
+        setOrg(data);
+        setError("");
+      } catch (e) {
+        setError("Organization not found.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [slug, refreshKey]);
 
-  const fetchOrg = async () => {
-    try {
-      setLoading(true);
-      const data = await getOrgBySlug(slug);
-      setOrg(data);
-    } catch (e) {
-      setError("Organization not found.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleMembershipChange = (response) => {
-    console.log('Membership changed:', response);
-    // Update the org state with new member count
-    if (org) {
-      setOrg({
-        ...org,
-        followerCount: response.memberCount,
-        followers: org.followers || []
-      });
-    }
+  const handleMembershipChange = () => {
+    // Refresh the organization data
+    setRefreshKey(prev => prev + 1);
   };
 
   if (loading) return <div style={{ padding: 20 }}>Loading...</div>;

@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema({
   cover_photo: {type: String, default: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1200&h=400&fit=crop'},
   followers: [{type: String, ref: 'User'}],
   following: [{type: String, ref: 'User'}],
-  connections: [{type: String, ref: 'User'}],
+  organizations: [{type: String, ref: 'Org'}],
 },{timestamps: true, minimize: false})
 
 const User = mongoose.model('User', userSchema)

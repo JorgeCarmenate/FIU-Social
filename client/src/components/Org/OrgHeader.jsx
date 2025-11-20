@@ -1,7 +1,60 @@
-import React from "react";
-import JoinOrgButton from "../Connections/JoinOrgButton";
+// components/Org/OrgHeader.jsx
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../../hooks/useAuth";
+import { joinOrganization, leaveOrganization } from "../../utils/api";
 
 export default function OrgHeader({ org, onMembershipChange }) {
+  const { currentUser } = useAuth();
+  const [isMember, setIsMember] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // Check if current user is a member
+    if (currentUser && currentUser.organizations) {
+      setIsMember(currentUser.organizations.includes(org._id));
+    }
+  }, [currentUser, org._id]);
+
+  const handleJoinLeave = async () => {
+    if (!currentUser) {
+      alert('Please log in to join organizations');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (isMember) {
+        await leaveOrganization(currentUser._id || currentUser.id, org._id);
+        setIsMember(false);
+        // Update local storage
+        const updatedUser = {
+          ...currentUser,
+          organizations: (currentUser.organizations || []).filter(id => id !== org._id)
+        };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      } else {
+        await joinOrganization(currentUser._id || currentUser.id, org._id);
+        setIsMember(true);
+        // Update local storage
+        const updatedUser = {
+          ...currentUser,
+          organizations: [...(currentUser.organizations || []), org._id]
+        };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      }
+      
+      // Notify parent component to refresh data
+      if (onMembershipChange) {
+        onMembershipChange();
+      }
+    } catch (error) {
+      console.error('Error joining/leaving organization:', error);
+      alert(error.message || 'Failed to update membership');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const cover =
     org.cover_photo ||
     "https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1200&h=400&fit=crop";
@@ -14,10 +67,12 @@ export default function OrgHeader({ org, onMembershipChange }) {
 
   return (
     <div className="profile-header-container">
+      {/* cover (read-only) */}
       <div className="cover-container" style={{ cursor: "default" }}>
         <img className="cover-image" src={cover} alt={`${org.name} cover`} />
       </div>
 
+      {/* header */}
       <div className="profile-header">
         <div className="profile-avatar-section">
           <div className="avatar-container" style={{ marginTop: -80, cursor: "default" }}>
@@ -45,12 +100,16 @@ export default function OrgHeader({ org, onMembershipChange }) {
             </div>
           </div>
 
-          <div className="profile-actions" style={{ display: 'flex', gap: '12px' }}>
-            <JoinOrgButton 
-              orgId={org._id}
-              initialMemberState={null}
-              onMembershipChange={onMembershipChange}
-            />
+          {/* actions */}
+          <div className="profile-actions">
+            <button 
+              className={isMember ? "cancel-btn" : "save-btn"} 
+              type="button"
+              onClick={handleJoinLeave}
+              disabled={loading}
+            >
+              {loading ? 'Loading...' : (isMember ? 'Leave' : 'Join')}
+            </button>
             <button className="cancel-btn" type="button">Message</button>
           </div>
         </div>
