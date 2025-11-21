@@ -10,26 +10,34 @@ export default function OrgProfile() {
   const [org, setOrg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     (async () => {
       try {
+        setLoading(true);
         const data = await getOrgBySlug(slug);
         setOrg(data);
+        setError("");
       } catch (e) {
         setError("Organization not found.");
       } finally {
         setLoading(false);
       }
     })();
-  }, [slug]);
+  }, [slug, refreshKey]);
+
+  const handleMembershipChange = () => {
+    // Refresh the organization data
+    setRefreshKey(prev => prev + 1);
+  };
 
   if (loading) return <div style={{ padding: 20 }}>Loading...</div>;
   if (error || !org) return <div style={{ padding: 20 }}>{error || "Organization not found."}</div>;
 
   return (
     <div className="profile-page">
-      <OrgHeader org={org} />
+      <OrgHeader org={org} onMembershipChange={handleMembershipChange} />
       <OrgStats org={org} />
       <OrgAbout org={org} />
     </div>

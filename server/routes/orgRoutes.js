@@ -1,5 +1,6 @@
 import express from "express";
 import Org from "../models/Org.js";
+import User from "../models/User.js";
 
 const router = express.Router();
 
@@ -52,7 +53,7 @@ router.get("/:slug", async (req, res) => {
       }));
 
     if (!org) {
-      const candidates = await Org.find({ name: new RegExp(`^${raw.replace(/-/g, "[\\s-]")}$`, "i") }).limit(1);
+      const candidates = await Org.findOne({ name: new RegExp(`^${raw.replace(/-/g, "[\\s-]")}$`, "i") }).limit(1);
       org = candidates[0];
     }
 
@@ -64,6 +65,30 @@ router.get("/:slug", async (req, res) => {
   } catch (e) {
     console.error("Error in /api/orgs/:slug", e);
     res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GET organization members
+router.get("/:orgId/members", async (req, res) => {
+  try {
+    const { orgId } = req.params;
+
+    const org = await Org.findById(orgId);
+
+    if (!org) {
+      return res.status(404).json({ error: 'Organization not found' });
+    }
+
+    // Get users who have this org in their organizations array
+    const members = await User.find({ 
+      organizations: orgId 
+    }).select('_id full_name user_name profile_pic email');
+
+    res.json(members);
+
+  } catch (error) {
+    console.error('Get organization members error:', error);
+    res.status(500).json({ error: 'Server error fetching members' });
   }
 });
 

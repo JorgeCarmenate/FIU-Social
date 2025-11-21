@@ -92,6 +92,36 @@ export const getToken = () => {
   return localStorage.getItem('token');
 };
 
+// Get user by ID
+export const getUserById = async (userId) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error(`Failed to fetch user ${userId}:`, data.error);
+      return null; // Return null instead of throwing to handle gracefully
+    }
+
+    return data.user || data;
+  } catch (error) {
+    console.error(`Error fetching user ${userId}:`, error);
+    return null;
+  }
+};
+
 // Update user profile
 export const updateUserProfile = async (userId, profileData) => {
   const token = getToken();
@@ -173,22 +203,6 @@ export const uploadAvatar = async (userId, file) => {
   }
 };
 
-//ORG STUFF
-
-// list
-export const fetchOrgs = async () => {
-  const res = await fetch(`${API_URL}/orgs`);
-  if (!res.ok) throw new Error(`Failed to load orgs: ${res.status}`);
-  return res.json();
-};
-
-// single by slug
-export async function getOrgBySlug(slug) {
-  const res = await fetch(`${API_URL}/orgs/${encodeURIComponent(slug)}`);
-  if (!res.ok) throw new Error("Org not found");
-  return res.json();
-}
-
 // Upload cover photo
 export const uploadCoverPhoto = async (userId, file) => {
   const token = getToken();
@@ -226,6 +240,127 @@ export const uploadCoverPhoto = async (userId, file) => {
     return data;
   } catch (error) {
     console.error('Cover photo upload error:', error);
+    throw error;
+  }
+};
+
+//ORG STUFF
+
+// list all organizations
+export const fetchOrgs = async () => {
+  const res = await fetch(`${API_URL}/orgs`);
+  if (!res.ok) throw new Error(`Failed to load orgs: ${res.status}`);
+  return res.json();
+};
+
+// single org by slug
+export async function getOrgBySlug(slug) {
+  const res = await fetch(`${API_URL}/orgs/${encodeURIComponent(slug)}`);
+  if (!res.ok) throw new Error("Org not found");
+  return res.json();
+}
+
+// Get user's organizations
+export const getUserOrganizations = async (userId) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}/organizations`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to fetch organizations');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error fetching user organizations:', error);
+    throw error;
+  }
+};
+
+// Join an organization
+export const joinOrganization = async (userId, orgId) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}/organizations/${orgId}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to join organization');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error joining organization:', error);
+    throw error;
+  }
+};
+
+// Leave an organization
+export const leaveOrganization = async (userId, orgId) => {
+  const token = getToken();
+  
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}/organizations/${orgId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to leave organization');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error leaving organization:', error);
+    throw error;
+  }
+};
+
+// Get organization members
+export const getOrgMembers = async (orgId) => {
+  try {
+    const response = await fetch(`${API_URL}/orgs/${orgId}/members`);
+    
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to fetch members');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error fetching organization members:', error);
     throw error;
   }
 };

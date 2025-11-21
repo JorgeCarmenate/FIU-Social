@@ -1,10 +1,11 @@
 import express from 'express';
+import User from '../models/User.js';
+import Org from '../models/Org.js';
+import { verifyToken } from '../middleware/auth.js';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
-import User from '../models/User.js';
-import { verifyToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -24,14 +25,12 @@ const storage = multer.diskStorage({
     cb(null, uploadsDir);
   },
   filename: function (req, file, cb) {
-    // Create unique filename: userId-timestamp-originalname
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const userId = req.user.userId;
     cb(null, userId + '-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
 
-// File filter to only accept images
 const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|gif|webp/;
   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -46,7 +45,7 @@ const fileFilter = (req, file, cb) => {
 
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: fileFilter
 });
 
@@ -73,11 +72,8 @@ router.get('/:userId', verifyToken, async (req, res) => {
 router.put('/:userId', verifyToken, async (req, res) => {
   try {
     const { userId } = req.params;
-
-    // Get userId from decoded token (your verifyToken sets req.user)
     const tokenUserId = req.user.userId;
 
-    // Verify user is updating their own profile
     if (tokenUserId !== userId) {
       return res.status(403).json({ error: 'Unauthorized: You can only update your own profile' });
     }
@@ -85,14 +81,12 @@ router.put('/:userId', verifyToken, async (req, res) => {
     console.log('Updating profile for user:', userId);
     console.log('Update data:', req.body);
 
-    // Fields that can be updated
     const allowedUpdates = [
       'full_name',
       'user_name',
       'bio',
       'profile_pic',
       'cover_photo',
-      ''
     ];
 
     const updates = {};
@@ -102,7 +96,6 @@ router.put('/:userId', verifyToken, async (req, res) => {
       }
     });
 
-    // Check if username is being changed and if it's already taken
     if (updates.user_name) {
       const existingUser = await User.findOne({ 
         user_name: updates.user_name,
@@ -146,11 +139,8 @@ router.put('/:userId', verifyToken, async (req, res) => {
 router.post('/:userId/avatar', verifyToken, upload.single('avatar'), async (req, res) => {
   try {
     const { userId } = req.params;
-
-    // Get userId from decoded token
     const tokenUserId = req.user.userId;
 
-    // Verify user is updating their own profile
     if (tokenUserId !== userId) {
       return res.status(403).json({ error: 'Unauthorized: You can only update your own profile' });
     }
@@ -162,13 +152,9 @@ router.post('/:userId/avatar', verifyToken, upload.single('avatar'), async (req,
     console.log('Uploading avatar for user:', userId);
     console.log('File:', req.file);
 
-    
-    // For now, we'll use local storage and create a URL
     const baseUrl = process.env.API_URL || `http://localhost:${process.env.PORT || 4000}`;
     const avatarUrl = `${baseUrl}/uploads/${req.file.filename}`;
 
-    // Delete old profile file if it exists (optional)
-    
     const user = await User.findById(userId);
     if (user && user.profile_pic) {  
       const oldFileName = user.profile_pic.includes('/uploads/')  
@@ -188,7 +174,6 @@ router.post('/:userId/avatar', verifyToken, upload.single('avatar'), async (req,
       }
     }
 
-    // Update user with new avatar URL
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { profile_pic: avatarUrl },
@@ -209,7 +194,6 @@ router.post('/:userId/avatar', verifyToken, upload.single('avatar'), async (req,
   } catch (error) {
     console.error('Avatar upload error:', error);
     
-    // Delete uploaded file if there was an error
     if (req.file) {
       fs.unlinkSync(req.file.path);
     }
@@ -222,11 +206,8 @@ router.post('/:userId/avatar', verifyToken, upload.single('avatar'), async (req,
 router.post('/:userId/cover', verifyToken, upload.single('cover'), async (req, res) => {
   try {
     const { userId } = req.params;
-
-    // Get userId from decoded token
     const tokenUserId = req.user.userId;
 
-    // Verify user is updating their own profile
     if (tokenUserId !== userId) {
       return res.status(403).json({ error: 'Unauthorized: You can only update your own profile' });
     }
@@ -238,15 +219,11 @@ router.post('/:userId/cover', verifyToken, upload.single('cover'), async (req, r
     console.log('Uploading cover photo for user:', userId);
     console.log('File:', req.file);
 
-    // In production, you would upload to cloud storage (S3, Cloudinary, etc.)
-    // For now, we'll use local storage and create a URL
     const baseUrl = process.env.API_URL || `http://localhost:${process.env.PORT || 4000}`;
     const coverUrl = `${baseUrl}/uploads/${req.file.filename}`;  
 
-    // Delete old cover file if it exists (optional)
     const user = await User.findById(userId);
     if (user && user.cover_photo) {  
-      // Extract filename from URL (handles both /uploads/file.jpg and http://localhost:4000/uploads/file.jpg)
       const oldFileName = user.cover_photo.includes('/uploads/')  
         ? user.cover_photo.split('/uploads/')[1] 
         : null;
@@ -264,7 +241,6 @@ router.post('/:userId/cover', verifyToken, upload.single('cover'), async (req, r
       }
     }
 
-    // Update user with new cover URL
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { cover_photo: coverUrl },
@@ -285,12 +261,133 @@ router.post('/:userId/cover', verifyToken, upload.single('cover'), async (req, r
   } catch (error) {
     console.error('Cover photo upload error:', error);
     
-    // Delete uploaded file if there was an error
     if (req.file) {
       fs.unlinkSync(req.file.path);
     }
     
     res.status(500).json({ error: 'Server error uploading cover photo' });
+  }
+});
+
+// GET user's organizations
+router.get('/:userId/organizations', verifyToken, async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const user = await User.findById(userId).select('organizations');
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Fetch full organization details
+    const organizations = await Org.find({ _id: { $in: user.organizations || [] } });
+
+    res.json(organizations);
+
+  } catch (error) {
+    console.error('Get user organizations error:', error);
+    res.status(500).json({ error: 'Server error fetching organizations' });
+  }
+});
+
+// POST join an organization
+router.post('/:userId/organizations/:orgId', verifyToken, async (req, res) => {
+  try {
+    const { userId, orgId } = req.params;
+    const tokenUserId = req.user.userId;
+
+    if (tokenUserId !== userId) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    const user = await User.findById(userId);
+    const org = await Org.findById(orgId);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (!org) {
+      return res.status(404).json({ error: 'Organization not found' });
+    }
+
+    // Check if user is already a member
+    if (user.organizations && user.organizations.includes(orgId)) {
+      return res.status(400).json({ error: 'Already a member of this organization' });
+    }
+
+    // Add user to organization members
+    if (!org.followers) {
+      org.followers = [];
+    }
+    if (!org.followers.includes(userId)) {
+      org.followers.push(userId);
+      org.followerCount = (org.followerCount || 0) + 1;
+      await org.save();
+    }
+
+    // Add organization to user's organizations
+    if (!user.organizations) {
+      user.organizations = [];
+    }
+    user.organizations.push(orgId);
+    await user.save();
+
+    res.json({ 
+      success: true, 
+      message: 'Successfully joined organization',
+      organization: org
+    });
+
+  } catch (error) {
+    console.error('Join organization error:', error);
+    res.status(500).json({ error: 'Server error joining organization' });
+  }
+});
+
+// DELETE leave an organization
+router.delete('/:userId/organizations/:orgId', verifyToken, async (req, res) => {
+  try {
+    const { userId, orgId } = req.params;
+    const tokenUserId = req.user.userId;
+
+    if (tokenUserId !== userId) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    const user = await User.findById(userId);
+    const org = await Org.findById(orgId);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (!org) {
+      return res.status(404).json({ error: 'Organization not found' });
+    }
+
+    // Remove organization from user's organizations
+    if (user.organizations) {
+      user.organizations = user.organizations.filter(o => o.toString() !== orgId);
+      await user.save();
+    }
+
+    // Remove user from organization followers
+    if (org.followers) {
+      org.followers = org.followers.filter(f => f.toString() !== userId);
+      org.followerCount = Math.max(0, (org.followerCount || 0) - 1);
+      await org.save();
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Successfully left organization'
+    });
+
+  } catch (error) {
+    console.error('Leave organization error:', error);
+    res.status(500).json({ error: 'Server error leaving organization' });
   }
 });
 
