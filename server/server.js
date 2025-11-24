@@ -7,7 +7,9 @@ import connectDB from './configs/db.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import orgRoutes from "./routes/orgRoutes.js";
-import connectionRoutes from './routes/connectionRoutes.js'; // ADD THIS
+import connectionRoutes from './routes/connectionRoutes.js';
+import chatbotRoutes from './routes/chatbotRoutes.js';
+
 
 const app = express();
 
@@ -25,7 +27,9 @@ app.get('/', (req, res)=> res.send('Server is running'))
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/orgs', orgRoutes);
-app.use('/api/connections', connectionRoutes); // ADD THIS
+app.use('/api/connections', connectionRoutes);
+app.use('/api/chatbot', chatbotRoutes);
+
 
 const PORT = process.env.PORT || 4000;
 

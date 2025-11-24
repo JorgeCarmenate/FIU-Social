@@ -1,9 +1,4 @@
 // components/Org/OrgHeader.jsx
-<<<<<<< HEAD
-import React from "react";
-
-export default function OrgHeader({ org }) {
-=======
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { joinOrganization, leaveOrganization } from "../../utils/api";
@@ -60,7 +55,6 @@ export default function OrgHeader({ org, onMembershipChange }) {
     }
   };
 
->>>>>>> connections
   const cover =
     org.cover_photo ||
     "https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1200&h=400&fit=crop";
@@ -106,11 +100,6 @@ export default function OrgHeader({ org, onMembershipChange }) {
             </div>
           </div>
 
-<<<<<<< HEAD
-          {/* actions (stubbed) */}
-          <div className="profile-actions">
-            <button className="save-btn" type="button">Follow</button>
-=======
           {/* actions */}
           <div className="profile-actions">
             <button 
@@ -121,7 +110,6 @@ export default function OrgHeader({ org, onMembershipChange }) {
             >
               {loading ? 'Loading...' : (isMember ? 'Leave' : 'Join')}
             </button>
->>>>>>> connections
             <button className="cancel-btn" type="button">Message</button>
           </div>
         </div>
