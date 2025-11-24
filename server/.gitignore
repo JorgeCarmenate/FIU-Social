@@ -23,3 +23,11 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+##TEST
+node_modules/
+dist/
+build/
+.vite/
+.env
+.DS_Store

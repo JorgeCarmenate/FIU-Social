@@ -25,3 +25,19 @@ yarn-error.log*
 # IDE
 .vscode/
 .idea/
+
+# Python virtualenv
+.venv/
+# RAG
+rag_server/__pycache__/
+rag_server/models/
+rag_server/*.jsonl
+*.pyc
+
+##TEST
+node_modules/
+dist/
+build/
+.vite/
+.env
+.DS_Store

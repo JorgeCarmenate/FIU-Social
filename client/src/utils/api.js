@@ -364,3 +364,34 @@ export const getOrgMembers = async (orgId) => {
     throw error;
   }
 };
+// CHATBOT
+
+export const sendChatMessage = async (message, history = []) => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/chatbot`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ message, history }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Chatbot request failed');
+    }
+
+    // Expected: { reply: string, citations: [...] }
+    return data;
+  } catch (error) {
+    console.error('Chatbot error:', error);
+    throw error;
+  }
+};

@@ -1,7 +1,7 @@
 //pages/Profile.jsx - Fixed User ID Issue
 import React, { useState, useEffect } from 'react';
 import ProfileHeader from '../components/Profile/ProfileHeader';
-import ProfileStats from '../components/Profile/ProfileStats';
+import ProfileStats from '../components/Profile/profileStats';
 import ProfilePosts from '../components/Profile/ProfilePosts';
 import { updateUserProfile, uploadAvatar, uploadCoverPhoto, getCurrentUser } from '../utils/api';
 
