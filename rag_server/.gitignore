@@ -1,0 +1,7 @@
+# Python virtualenv
+.venv/
+# RAG
+rag_server/__pycache__/
+rag_server/models/
+rag_server/*.jsonl
+*.pyc
