@@ -1,5 +1,5 @@
 // components/Profile/ProfileHeader.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Camera, Edit3, Save, X, MapPin, Calendar, GraduationCap, Mail } from 'lucide-react';
 import AvatarUpload from './avatarUpload';
 import CoverUpload from './CoverUpload'; 
@@ -15,6 +15,11 @@ const ProfileHeader = ({
   loading = false
 }) => {
   const [editedUser, setEditedUser] = useState(user);
+
+  // Sync editedUser when user prop changes (e.g., after avatar/cover upload)
+  useEffect(() => {
+    setEditedUser(user);
+  }, [user]);
 
   const handleSave = () => {
     onSave(editedUser);

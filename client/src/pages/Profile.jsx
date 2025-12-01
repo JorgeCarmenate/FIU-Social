@@ -4,8 +4,10 @@ import ProfileHeader from '../components/Profile/ProfileHeader';
 import ProfileStats from '../components/Profile/profileStats';
 import ProfilePosts from '../components/Profile/ProfilePosts';
 import { updateUserProfile, uploadAvatar, uploadCoverPhoto, getCurrentUser } from '../utils/api';
+import { useAuth } from '../hooks/useAuth';
 
 const Profile = () => {
+  const { updateUser } = useAuth();
   const currentUser = getCurrentUser();
   const [user, setUser] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -144,7 +146,7 @@ const Profile = () => {
     console.log('🖼️ handleAvatarChange called');
     
     // Optimistically update the UI
-    setUser(prev => ({ ...prev, profile_picture: newAvatar }));
+    setUser(prev => ({ ...prev, profile_pic: newAvatar }));
     
     setLoading(true);
     setError('');
@@ -167,8 +169,10 @@ const Profile = () => {
       if (response.user && response.user.profile_pic) {
         setUser(prev => ({ 
           ...prev, 
-          profile_picture: response.user.profile_pic 
+          profile_pic: response.user.profile_pic 
         }));
+        // Update auth context so other components reflect the change
+        updateUser({ ...currentUser, profile_pic: response.user.profile_pic });
       }
       
       setSuccess('Avatar updated successfully!');
@@ -183,7 +187,7 @@ const Profile = () => {
                             '&background=B6862C&color=fff';
       setUser(prev => ({ 
         ...prev, 
-        profile_picture: fallbackAvatar
+        profile_pic: fallbackAvatar
       }));
     } finally {
       setLoading(false);
@@ -219,6 +223,8 @@ const Profile = () => {
           ...prev, 
           cover_photo: response.user.cover_photo 
         }));
+        // Update auth context so other components reflect the change
+        updateUser({ ...currentUser, cover_photo: response.user.cover_photo });
       }
       
       setSuccess('Cover photo updated successfully!');

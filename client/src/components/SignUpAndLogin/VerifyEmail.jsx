@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { verifyEmail } from '../../utils/api';
 
@@ -6,16 +6,28 @@ const VerifyEmail = () => {
   const { token } = useParams();
   const [status, setStatus] = useState('verifying'); // verifying, success, error
   const [message, setMessage] = useState('');
+  const didRun = useRef(false); // Prevent StrictMode double-call
 
   useEffect(() => {
+    if (didRun.current) return;  // Stop the second effect run
+    didRun.current = true;
+
     const verify = async () => {
       try {
         const response = await verifyEmail(token);
+
+        // Treat already-verified or first-time verified as success
         setStatus('success');
-        setMessage(response.message);
+        setMessage(response.message || 'Email verified successfully!');
       } catch (err) {
+        // Show backend error or fallback message
+        const errorMsg =
+          err?.response?.data?.error ||
+          err?.message ||
+          'An error occurred during verification.';
+
         setStatus('error');
-        setMessage(err.message);
+        setMessage(errorMsg);
       }
     };
 

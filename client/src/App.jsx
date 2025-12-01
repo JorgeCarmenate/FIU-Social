@@ -7,9 +7,12 @@ import Explore from './pages/Explore';
 import Chatbot from './pages/Chatbot';
 import Organizations from './pages/Organizations';
 import Profile from './pages/Profile';
+import Settings from './pages/Settings';
 import Signup from './components/SignUpAndLogin/Signup';
 import Login from './components/SignUpAndLogin/Login';
 import VerifyEmail from './components/SignUpAndLogin/VerifyEmail';
+import ForgotPassword from './components/SignUpAndLogin/ForgotPassword';
+import ResetPassword from './components/SignUpAndLogin/ResetPassword';
 import OrgProfile from './pages/OrgProfile';
 
 function ProtectedRoute({ children }) {
@@ -47,6 +50,22 @@ function AppRoutes() {
         }
       />
       <Route path="/verify/:token" element={<VerifyEmail />} />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicRoute>
+            <ForgotPassword />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/reset-password/:token"
+        element={
+          <PublicRoute>
+            <ResetPassword />
+          </PublicRoute>
+        }
+      />
 
       {/* Protected app routes */}
       <Route
@@ -105,6 +124,16 @@ function AppRoutes() {
           <ProtectedRoute>
             <NavigationContainer>
               <Profile />
+            </NavigationContainer>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <NavigationContainer>
+              <Settings />
             </NavigationContainer>
           </ProtectedRoute>
         }
