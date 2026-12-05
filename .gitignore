@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.vite/
+
+# Build and test output
+dist/
+build/
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# User uploads
+server/uploads/
+
+# Python / RAG
+.venv/
+__pycache__/
+*.pyc
+rag_server/models/
+rag_server/*.jsonl
+
+# Logs, OS and editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

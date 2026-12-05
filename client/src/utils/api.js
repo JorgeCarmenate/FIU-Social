@@ -129,7 +129,6 @@ export const fetchWithAuth = async (url, options = {}) => {
 
 export const signup = async (userData) => {
   console.log('Attempting signup with URL:', `${API_URL}/auth/signup`);
-  console.log('Data being sent:', userData);
   
   try {
     const response = await fetch(`${API_URL}/auth/signup`, {
@@ -172,7 +171,6 @@ export const login = async (credentials) => {
     console.log('Response status:', response.status);
     
     const data = await response.json();
-    console.log('Response data:', data);
 
     if (!response.ok) {
       throw new Error(data.error || 'Login failed');

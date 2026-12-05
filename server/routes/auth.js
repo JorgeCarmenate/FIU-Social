@@ -49,7 +49,6 @@ const generateTokens = (userId) => {
 // ===========================================
 router.post('/signup', async (req, res) => {
   try {
-    console.log('Signup request received:', req.body);
     
     const { email, password, full_name, user_name, panther_ID } = req.body;
 
@@ -83,7 +82,6 @@ router.post('/signup', async (req, res) => {
     });
 
     if (existingUser) {
-      console.log('User already exists:', existingUser);
       if (existingUser.email === email) {
         return res.status(400).json({ error: 'Email already registered' });
       }
@@ -146,7 +144,6 @@ router.post('/signup', async (req, res) => {
 // ===========================================
 router.get('/verify/:token', async (req, res) => {
   try {
-    console.log('Verification attempt for token:', req.params.token);
     
     const user = await User.findOne({ verificationToken: req.params.token });
 
@@ -210,7 +207,6 @@ router.post('/resend-verification', async (req, res) => {
 // ===========================================
 router.post('/login', async (req, res) => {
   try {
-    console.log('Login attempt:', req.body);
     
     const { email, password, twoFactorCode } = req.body;
 

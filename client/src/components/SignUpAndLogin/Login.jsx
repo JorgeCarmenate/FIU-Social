@@ -46,7 +46,6 @@ const Login = () => {
         return;
       }
 
-      console.log('Login successful:', response);
       setCurrentUser(response.user);
       navigate('/profile');
       
@@ -69,7 +68,6 @@ const Login = () => {
         backupCode
       );
 
-      console.log('Login with backup code successful:', response);
       setCurrentUser(response.user);
       
       if (response.remainingBackupCodes < 3) {
